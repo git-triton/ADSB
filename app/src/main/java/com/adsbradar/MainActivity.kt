@@ -56,12 +56,15 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             MaterialTheme(colorScheme = darkColorScheme()) {
+                val prefs = remember { getSharedPreferences("settings", MODE_PRIVATE) }
+                var accepted by remember { mutableStateOf(prefs.getBoolean(SAFETY_NOTICE_KEY, false)) }
                 var granted by remember { mutableStateOf(hasLocationPermission()) }
                 val launcher = rememberLauncherForActivityResult(
                     ActivityResultContracts.RequestMultiplePermissions()
                 ) { result -> granted = result[Manifest.permission.ACCESS_FINE_LOCATION] == true }
 
-                LaunchedEffect(granted) {
+                LaunchedEffect(granted, accepted) {
+                    if (!accepted) return@LaunchedEffect
                     if (granted) viewModel.start()
                     else launcher.launch(
                         arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
@@ -69,7 +72,12 @@ class MainActivity : ComponentActivity() {
                 }
 
                 Box(Modifier.fillMaxSize().background(Color.Black).safeDrawingPadding()) {
-                    if (granted) {
+                    if (!accepted) {
+                        SafetyNotice {
+                            prefs.edit().putBoolean(SAFETY_NOTICE_KEY, true).apply()
+                            accepted = true
+                        }
+                    } else if (granted) {
                         val state by viewModel.state.collectAsStateWithLifecycle()
                         var showList by remember { mutableStateOf(false) }
                         if (showList) {
@@ -92,6 +100,31 @@ class MainActivity : ComponentActivity() {
     private fun hasLocationPermission() =
         ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) ==
             PackageManager.PERMISSION_GRANTED
+}
+
+private const val SAFETY_NOTICE_KEY = "safety_notice_accepted_v1"
+
+/** Shown once, before anything else: what the app is and is not for. */
+@Composable
+fun SafetyNotice(onAccept: () -> Unit) {
+    Column(
+        Modifier.fillMaxSize().padding(24.dp),
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Text("Before you fly", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.size(16.dp))
+        Text(
+            "ADS-B Radar shows nearby aircraft from the free adsb.fi internet feed. " +
+                "It is not certified avionics and must not be used for navigation or collision avoidance.\n\n" +
+                "Traffic can be missing or late: not every aircraft sends ADS-B, the feed only covers " +
+                "areas with ground receivers, and the app needs mobile data, which often drops out in flight.\n\n" +
+                "Always keep a proper lookout and follow ATC and your aircraft's own systems.\n\n" +
+                "Traffic data: adsb.fi (https://adsb.fi), provided as-is.",
+            color = Color(0xFFDDDDDD), fontSize = 16.sp,
+        )
+        Spacer(Modifier.size(24.dp))
+        Button(onClick = onAccept, modifier = Modifier.fillMaxWidth()) { Text("I understand") }
+    }
 }
 
 private val Red = Color(0xFFFF3B30)

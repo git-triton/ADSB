@@ -3,6 +3,8 @@
 An Android app for use in the cockpit that shows nearby aircraft from the
 [adsb.fi open data API](https://github.com/adsbfi/opendata), relative to the phone's own GPS position.
 
+Traffic data: [adsb.fi](https://adsb.fi). adsb.fi open data is for personal, non-commercial use.
+
 - The phone's position, altitude and track update every 500 ms.
 - Traffic is fetched once a second (the adsb.fi limit).
 - Colors are relative to the phone's altitude: red when within ±2000 ft and closer than 3 NM, yellow when within ±5000 ft otherwise, green when more than 5000 ft above or below.

@@ -89,6 +89,13 @@ fun RadarScreen(
             )
         }
 
+        // Data source credit, required by the adsb.fi terms.
+        Text(
+            "Data: adsb.fi",
+            color = StatusGrey, fontFamily = mono, fontSize = 11.sp,
+            modifier = Modifier.align(Alignment.TopEnd).padding(12.dp),
+        )
+
         // Buttons along the bottom.
         Row(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(12.dp),
