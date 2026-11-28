@@ -218,9 +218,10 @@ private fun DrawScope.drawTarget(
     }
 
     val ac = t.aircraft
+    // Flight number on top, tail number on the line below it, then altitude.
     val name = buildString {
         append(ac.label)
-        if (ac.registration != null && ac.registration != ac.label) append(" ").append(ac.registration)
+        if (ac.registration != null && ac.registration != ac.label) append("\n").append(ac.registration)
     }
     val alt = when {
         ac.onGround -> "GND"
