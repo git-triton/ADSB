@@ -11,6 +11,10 @@ An Android app for use in the cockpit that shows nearby aircraft from the
 
 **Not certified for navigation or collision avoidance.** Use it only as an extra aid for seeing traffic.
 
+## Demo mode
+
+Tap **DEMO** to show fake traffic around you, for trying the app at home. See [TESTING.md](TESTING.md).
+
 ## Getting the app
 
 Every push is built by GitHub Actions. Open the **Actions** tab, pick the latest

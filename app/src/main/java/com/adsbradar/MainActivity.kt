@@ -75,7 +75,7 @@ class MainActivity : ComponentActivity() {
                         if (showList) {
                             TrafficListScreen(state, viewModel::zoomIn, viewModel::zoomOut) { showList = false }
                         } else {
-                            RadarScreen(state, viewModel::zoomIn, viewModel::zoomOut) { showList = true }
+                            RadarScreen(state, viewModel::zoomIn, viewModel::zoomOut, { showList = true }, viewModel::toggleDemo)
                         }
                     } else {
                         Text(

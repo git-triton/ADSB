@@ -28,6 +28,8 @@ data class Ownship(
     val moving: Boolean = false,
     /** Compass declination at this position, added to a magnetic heading to get true. */
     val declinationDeg: Double = 0.0,
+    /** True for the demo mode's stand-in position, used before a real GPS fix. */
+    val standIn: Boolean = false,
 )
 
 /** An aircraft as seen from the phone. */
@@ -52,6 +54,8 @@ data class RadarState(
     val lastTrafficMs: Long = 0L,
     val nowMs: Long = 0L,
     val error: String? = null,
+    /** Demo mode shows fake traffic instead of the adsb.fi feed. */
+    val demo: Boolean = false,
 ) {
     /** Which way is up on the radar: GPS track when moving, else the compass. */
     val headingSource: HeadingSource get() = when {
@@ -108,6 +112,25 @@ class RadarViewModel(app: Application) : AndroidViewModel(app) {
     fun zoomIn() = setRange(RangeSteps.smaller(_state.value.rangeNm))
     fun zoomOut() = setRange(RangeSteps.larger(_state.value.rangeNm))
 
+    fun toggleDemo() {
+        val on = !_state.value.demo
+        rawAircraft = emptyList()
+        _state.update {
+            it.copy(
+                demo = on,
+                lastTrafficMs = 0L,
+                error = null,
+                targets = emptyList(),
+                ownship = when {
+                    on && it.ownship == null -> DemoTraffic.STAND_IN
+                    !on && it.ownship?.standIn == true -> null
+                    else -> it.ownship
+                },
+            )
+        }
+        recompute()
+    }
+
     private fun setRange(nm: Int) {
         _state.update { it.copy(rangeNm = nm) }
         recompute()
@@ -135,10 +158,16 @@ class RadarViewModel(app: Application) : AndroidViewModel(app) {
         while (viewModelScope.isActive) {
             val started = SystemClock.elapsedRealtime()
             val own = _state.value.ownship
-            if (own != null) {
+            if (_state.value.demo && own != null) {
+                rawAircraft = DemoTraffic.generate(own, started / 1000.0)
+                _state.update { it.copy(lastTrafficMs = SystemClock.elapsedRealtime(), error = null) }
+                recompute()
+            } else if (own != null) {
                 try {
                     // Ask a little wider than the view so targets do not pop in at the edge.
-                    rawAircraft = client.fetchNearby(own.lat, own.lon, _state.value.rangeNm + 2)
+                    val fetched = client.fetchNearby(own.lat, own.lon, _state.value.rangeNm + 2)
+                    if (_state.value.demo) continue // demo switched on while fetching
+                    rawAircraft = fetched
                     _state.update { it.copy(lastTrafficMs = SystemClock.elapsedRealtime(), error = null) }
                     recompute()
                 } catch (e: Exception) {

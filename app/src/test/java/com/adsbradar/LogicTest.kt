@@ -83,3 +83,24 @@ class RadarMathTest {
         near(0.0, Headings.blend(350.0, 10.0, 0.5))
     }
 }
+
+class DemoTrafficTest {
+    @Test fun showsAllThreeColorsNearby() {
+        val own = DemoTraffic.STAND_IN
+        for (t in listOf(0.0, 37.5, 1234.0)) {
+            val targets = DemoTraffic.generate(own, t).map { toTarget(own, it) }
+            assertEquals(8, targets.size)
+            assertTrue(targets.all { it.distanceNm <= 10.0 })
+            assertTrue(targets.all { it.aircraft.trackDeg!! in 0.0..360.0 })
+            val bands = targets.map { it.band }.toSet()
+            assertEquals(setOf(AltitudeBand.RED, AltitudeBand.YELLOW, AltitudeBand.GREEN), bands)
+        }
+    }
+
+    @Test fun circlingTrackIsAtRightAngleToBearing() {
+        val own = DemoTraffic.STAND_IN
+        val first = toTarget(own, DemoTraffic.generate(own, 0.0)[0])
+        val diff = RadarMath.screenAngle(first.aircraft.trackDeg!!, first.bearingDeg)
+        assertEquals(90.0, diff, 1.0)
+    }
+}
