@@ -7,12 +7,18 @@ import org.junit.Test
 
 class LogicTest {
     @Test fun bandsFollowTheSpec() {
-        assertEquals(AltitudeBand.RED, AltitudeBands.of(0))
-        assertEquals(AltitudeBand.RED, AltitudeBands.of(-2000))
-        assertEquals(AltitudeBand.YELLOW, AltitudeBands.of(2001))
-        assertEquals(AltitudeBand.YELLOW, AltitudeBands.of(-5000))
-        assertEquals(AltitudeBand.GREEN, AltitudeBands.of(5001))
-        assertEquals(AltitudeBand.UNKNOWN, AltitudeBands.of(null))
+        assertEquals(AltitudeBand.RED, AltitudeBands.of(0, 1.0))
+        assertEquals(AltitudeBand.RED, AltitudeBands.of(-2000, 2.9))
+        assertEquals(AltitudeBand.YELLOW, AltitudeBands.of(2001, 1.0))
+        assertEquals(AltitudeBand.YELLOW, AltitudeBands.of(-5000, 1.0))
+        assertEquals(AltitudeBand.GREEN, AltitudeBands.of(5001, 1.0))
+        assertEquals(AltitudeBand.UNKNOWN, AltitudeBands.of(null, 1.0))
+    }
+
+    @Test fun sameAltitudeButFarIsYellow() {
+        assertEquals(AltitudeBand.YELLOW, AltitudeBands.of(0, 3.0))
+        assertEquals(AltitudeBand.YELLOW, AltitudeBands.of(1500, 8.0))
+        assertEquals(AltitudeBand.GREEN, AltitudeBands.of(6000, 0.5))
     }
 
     @Test fun rangeSteps() {
@@ -45,7 +51,10 @@ class LogicTest {
         val own = Ownship(32.0, 34.8, 8000, 90.0, 100.0, 5f)
         val t = toTarget(own, a)
         assertEquals(1500, t.relativeAltFt)
-        assertEquals(AltitudeBand.RED, t.band)
+        // Within ±2000 ft but 6 NM away: yellow, not red.
+        assertEquals(AltitudeBand.YELLOW, t.band)
+        val close = toTarget(own, a.copy(lat = 32.02))
+        assertEquals(AltitudeBand.RED, close.band)
         val g = toTarget(own, list[1])
         assertTrue(list[1].onGround)
         assertNull(g.relativeAltFt)
@@ -81,5 +90,26 @@ class RadarMathTest {
 
     @Test fun headingBlendTakesShortWay() {
         near(0.0, Headings.blend(350.0, 10.0, 0.5))
+    }
+}
+
+class DemoTrafficTest {
+    @Test fun showsAllThreeColorsNearby() {
+        val own = DemoTraffic.STAND_IN
+        for (t in listOf(0.0, 37.5, 1234.0)) {
+            val targets = DemoTraffic.generate(own, t).map { toTarget(own, it) }
+            assertEquals(8, targets.size)
+            assertTrue(targets.all { it.distanceNm <= 10.0 })
+            assertTrue(targets.all { it.aircraft.trackDeg!! in 0.0..360.0 })
+            val bands = targets.map { it.band }.toSet()
+            assertEquals(setOf(AltitudeBand.RED, AltitudeBand.YELLOW, AltitudeBand.GREEN), bands)
+        }
+    }
+
+    @Test fun circlingTrackIsAtRightAngleToBearing() {
+        val own = DemoTraffic.STAND_IN
+        val first = toTarget(own, DemoTraffic.generate(own, 0.0)[0])
+        val diff = RadarMath.screenAngle(first.aircraft.trackDeg!!, first.bearingDeg)
+        assertEquals(90.0, diff, 1.0)
     }
 }

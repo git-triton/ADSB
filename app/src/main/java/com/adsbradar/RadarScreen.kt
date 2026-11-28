@@ -46,6 +46,7 @@ fun RadarScreen(
     onZoomIn: () -> Unit,
     onZoomOut: () -> Unit,
     onShowList: () -> Unit,
+    onToggleDemo: () -> Unit,
 ) {
     val mono = FontFamily.Monospace
     Box(Modifier.fillMaxSize()) {
@@ -69,6 +70,12 @@ fun RadarScreen(
                 else "ALT ${own.altFt?.toString() ?: "---"} ft   GS ${own.speedKt?.let { "%.0f".format(Locale.US, it) } ?: "--"} kt",
                 color = OwnColor, fontFamily = mono, fontSize = 14.sp,
             )
+            if (state.demo) {
+                Text(
+                    if (own?.standIn == true) "DEMO · fake traffic · no GPS yet" else "DEMO · fake traffic",
+                    color = Color(0xFFFFCC00), fontFamily = mono, fontSize = 14.sp, fontWeight = FontWeight.Bold,
+                )
+            }
             val age = state.dataAgeSec
             val stale = age == null || age > 10
             Text(
@@ -96,7 +103,13 @@ fun RadarScreen(
             )
             RangeButton("+", onZoomOut)
             Spacer(Modifier.weight(1f))
-            Spacer(Modifier.width(64.dp))
+            TextButton(onClick = onToggleDemo) {
+                Text(
+                    "DEMO", fontFamily = mono,
+                    color = if (state.demo) Color(0xFFFFCC00) else StatusGrey,
+                    fontWeight = if (state.demo) FontWeight.Bold else FontWeight.Normal,
+                )
+            }
         }
     }
 }
@@ -205,9 +218,10 @@ private fun DrawScope.drawTarget(
     }
 
     val ac = t.aircraft
+    // Flight number on top, tail number on the line below it, then altitude.
     val name = buildString {
         append(ac.label)
-        if (ac.registration != null && ac.registration != ac.label) append(" ").append(ac.registration)
+        if (ac.registration != null && ac.registration != ac.label) append("\n").append(ac.registration)
     }
     val alt = when {
         ac.onGround -> "GND"
@@ -215,7 +229,6 @@ private fun DrawScope.drawTarget(
         ac.altGeomFt != null -> "${ac.altGeomFt}"
         else -> "----"
     }
-    val rel = t.relativeAltFt?.let { (if (it >= 0) " +" else " ") + it } ?: ""
     val style = TextStyle(color = color, fontSize = 12.sp, fontFamily = FontFamily.Monospace)
-    drawText(measurer, "$name\n$alt$rel", topLeft = Offset(p.x + s * 1.3f, p.y - s), style = style)
+    drawText(measurer, "$name\n$alt", topLeft = Offset(p.x + s * 1.3f, p.y - s), style = style)
 }

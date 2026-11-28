@@ -75,7 +75,7 @@ class MainActivity : ComponentActivity() {
                         if (showList) {
                             TrafficListScreen(state, viewModel::zoomIn, viewModel::zoomOut) { showList = false }
                         } else {
-                            RadarScreen(state, viewModel::zoomIn, viewModel::zoomOut) { showList = true }
+                            RadarScreen(state, viewModel::zoomIn, viewModel::zoomOut, { showList = true }, viewModel::toggleDemo)
                         }
                     } else {
                         Text(
@@ -180,14 +180,13 @@ private fun TargetRow(t: Target) {
         ac.altGeomFt != null -> "${ac.altGeomFt} ft"
         else -> "--- ft"
     }
-    val rel = t.relativeAltFt?.let { if (it >= 0) "+$it" else "$it" } ?: ""
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(12.dp).background(c, CircleShape))
         Spacer(Modifier.width(8.dp))
         Text(
             String.format(
-                Locale.US, "%-8s %-7s %8s %6s  %4.1fNM %03.0f°  hdg %s",
-                ac.label.take(8), (ac.registration ?: "").take(7), alt, rel,
+                Locale.US, "%-8s %-7s %8s  %4.1fNM %03.0f°  hdg %s",
+                ac.label.take(8), (ac.registration ?: "").take(7), alt,
                 t.distanceNm, t.bearingDeg,
                 ac.trackDeg?.let { "%03.0f°".format(Locale.US, it) } ?: "---",
             ),
