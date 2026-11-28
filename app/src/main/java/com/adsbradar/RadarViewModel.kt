@@ -1,6 +1,7 @@
 package com.adsbradar
 
 import android.app.Application
+import android.hardware.GeomagneticField
 import android.location.Location
 import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
@@ -23,6 +24,10 @@ data class Ownship(
     val trackDeg: Double?,
     val speedKt: Double?,
     val accuracyM: Float?,
+    /** True when moving fast enough for the GPS track to be trusted. */
+    val moving: Boolean = false,
+    /** Compass declination at this position, added to a magnetic heading to get true. */
+    val declinationDeg: Double = 0.0,
 )
 
 /** An aircraft as seen from the phone. */
@@ -35,8 +40,12 @@ data class Target(
     val band: AltitudeBand,
 )
 
+enum class HeadingSource { GPS, COMPASS, NONE }
+
 data class RadarState(
     val ownship: Ownship? = null,
+    /** Compass heading in degrees true, null if the phone has no compass. */
+    val compassDeg: Double? = null,
     val rangeNm: Int = RangeSteps.DEFAULT_NM,
     val targets: List<Target> = emptyList(),
     /** Elapsed-realtime millis of the last good traffic update, 0 if none yet. */
@@ -44,12 +53,27 @@ data class RadarState(
     val nowMs: Long = 0L,
     val error: String? = null,
 ) {
+    /** Which way is up on the radar: GPS track when moving, else the compass. */
+    val headingSource: HeadingSource get() = when {
+        ownship?.moving == true && ownship.trackDeg != null -> HeadingSource.GPS
+        compassDeg != null -> HeadingSource.COMPASS
+        else -> HeadingSource.NONE
+    }
+
+    /** The true direction drawn at the top of the radar, 0 (north up) if unknown. */
+    val mapHeadingDeg: Double get() = when (headingSource) {
+        HeadingSource.GPS -> ownship!!.trackDeg!!
+        HeadingSource.COMPASS -> compassDeg!!
+        HeadingSource.NONE -> 0.0
+    }
+
     val dataAgeSec: Long? get() = if (lastTrafficMs == 0L) null else (nowMs - lastTrafficMs) / 1000
 }
 
 class RadarViewModel(app: Application) : AndroidViewModel(app) {
     private val tracker = LocationTracker(app)
     private val client = AdsbClient()
+    private val compass = HeadingSensor(app)
 
     private val _state = MutableStateFlow(RadarState())
     val state: StateFlow<RadarState> = _state.asStateFlow()
@@ -57,12 +81,23 @@ class RadarViewModel(app: Application) : AndroidViewModel(app) {
     private var rawAircraft: List<Aircraft> = emptyList()
     private var locationJob: Job? = null
     private var pollJob: Job? = null
+    private var compassJob: Job? = null
 
     /** Call once location permission is granted. */
     fun start() {
         if (locationJob == null) {
             locationJob = viewModelScope.launch {
                 tracker.updates(500L).collect { onLocation(it) }
+            }
+        }
+        if (compassJob == null) {
+            compassJob = viewModelScope.launch {
+                compass.updates().collect { magnetic ->
+                    _state.update {
+                        val decl = it.ownship?.declinationDeg ?: 0.0
+                        it.copy(compassDeg = (magnetic + decl + 360.0) % 360.0)
+                    }
+                }
             }
         }
         if (pollJob == null) {
@@ -87,6 +122,10 @@ class RadarViewModel(app: Application) : AndroidViewModel(app) {
             trackDeg = if (moving && loc.hasBearing()) loc.bearing.toDouble() else _state.value.ownship?.trackDeg,
             speedKt = if (loc.hasSpeed()) loc.speed * 1.943844 else null,
             accuracyM = if (loc.hasAccuracy()) loc.accuracy else null,
+            moving = moving && loc.hasBearing(),
+            declinationDeg = GeomagneticField(
+                loc.latitude.toFloat(), loc.longitude.toFloat(), loc.altitude.toFloat(), System.currentTimeMillis()
+            ).declination.toDouble(),
         )
         _state.update { it.copy(ownship = own, nowMs = SystemClock.elapsedRealtime()) }
         recompute()

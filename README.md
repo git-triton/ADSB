@@ -7,6 +7,7 @@ An Android app for use in the cockpit that shows nearby aircraft from the
 - Traffic is fetched once a second (the adsb.fi limit).
 - Colors are relative to the phone's altitude: within ±2000 ft red, ±2000 to 5000 ft yellow, more than 5000 ft green.
 - The +/- buttons pick the range: 2, 5, 10, 20, 40 or 80 NM.
+- Heading-up radar with 4 distance rings. Up is the GPS track when moving faster than about 4 kt, otherwise the compass.
 
 **Not certified for navigation or collision avoidance.** Use it only as an extra aid for seeing traffic.
 

@@ -51,3 +51,35 @@ class LogicTest {
         assertNull(g.relativeAltFt)
     }
 }
+
+class RadarMathTest {
+    private fun near(e: Double, a: Double) = assertEquals(e, a, 1e-9)
+
+    @Test fun targetAheadIsAtTopWhateverTheHeading() {
+        // Heading 090, target due east at full range: straight up on the screen.
+        val (x, y) = RadarMath.toScreen(90.0, 10.0, 10.0, 90.0)
+        near(0.0, x); near(-1.0, y)
+    }
+
+    @Test fun northUpPlacement() {
+        val (x, y) = RadarMath.toScreen(90.0, 5.0, 10.0, 0.0)
+        near(0.5, x); near(0.0, y)
+        val (x2, y2) = RadarMath.toScreen(180.0, 10.0, 10.0, 0.0)
+        near(0.0, x2); near(1.0, y2)
+    }
+
+    @Test fun screenAngleWraps() {
+        near(350.0, RadarMath.screenAngle(10.0, 20.0))
+        near(0.0, RadarMath.screenAngle(270.0, 270.0))
+    }
+
+    @Test fun ringLabels() {
+        assertEquals("2.5", RadarMath.ringLabel(10, 1))
+        assertEquals("10", RadarMath.ringLabel(10, 4))
+        assertEquals("0.5", RadarMath.ringLabel(2, 1))
+    }
+
+    @Test fun headingBlendTakesShortWay() {
+        near(0.0, Headings.blend(350.0, 10.0, 0.5))
+    }
+}
