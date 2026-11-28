@@ -71,7 +71,12 @@ class MainActivity : ComponentActivity() {
                 Box(Modifier.fillMaxSize().background(Color.Black).safeDrawingPadding()) {
                     if (granted) {
                         val state by viewModel.state.collectAsStateWithLifecycle()
-                        TrafficListScreen(state, viewModel::zoomIn, viewModel::zoomOut)
+                        var showList by remember { mutableStateOf(false) }
+                        if (showList) {
+                            TrafficListScreen(state, viewModel::zoomIn, viewModel::zoomOut) { showList = false }
+                        } else {
+                            RadarScreen(state, viewModel::zoomIn, viewModel::zoomOut) { showList = true }
+                        }
                     } else {
                         Text(
                             "This app needs precise location to show traffic around you.",
@@ -103,7 +108,7 @@ fun AltitudeBand.color(): Color = when (this) {
 }
 
 @Composable
-fun TrafficListScreen(state: RadarState, onZoomIn: () -> Unit, onZoomOut: () -> Unit) {
+fun TrafficListScreen(state: RadarState, onZoomIn: () -> Unit, onZoomOut: () -> Unit, onShowRadar: () -> Unit) {
     val mono = FontFamily.Monospace
     Column(Modifier.fillMaxSize().padding(12.dp)) {
         // Own position and data status.
@@ -143,6 +148,10 @@ fun TrafficListScreen(state: RadarState, onZoomIn: () -> Unit, onZoomOut: () -> 
                 modifier = Modifier.padding(horizontal = 20.dp),
             )
             RangeButton("+", onZoomOut)
+            Spacer(Modifier.width(16.dp))
+            androidx.compose.material3.TextButton(onClick = onShowRadar) {
+                Text("RADAR", color = Grey, fontFamily = mono)
+            }
         }
 
         LazyColumn(Modifier.fillMaxSize()) {
@@ -152,7 +161,7 @@ fun TrafficListScreen(state: RadarState, onZoomIn: () -> Unit, onZoomOut: () -> 
 }
 
 @Composable
-private fun RangeButton(label: String, onClick: () -> Unit) {
+internal fun RangeButton(label: String, onClick: () -> Unit) {
     Button(
         onClick = onClick,
         shape = CircleShape,

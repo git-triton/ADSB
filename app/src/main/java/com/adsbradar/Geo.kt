@@ -58,3 +58,27 @@ object RangeSteps {
     fun larger(current: Int): Int = STEPS_NM.firstOrNull { it > current } ?: STEPS_NM.last()
     fun smaller(current: Int): Int = STEPS_NM.lastOrNull { it < current } ?: STEPS_NM.first()
 }
+
+/** Placement on the heading-up radar. */
+object RadarMath {
+    /**
+     * Where a target at true [bearingDeg] and [distanceNm] goes on a radar of [rangeNm]
+     * whose top points at true [headingDeg]. Returns (x, y) as fractions of the radius,
+     * x to the right and y downward, so (0, -1) is the top of the outer ring.
+     */
+    fun toScreen(bearingDeg: Double, distanceNm: Double, rangeNm: Double, headingDeg: Double): Pair<Double, Double> {
+        val a = Math.toRadians(bearingDeg - headingDeg)
+        val r = distanceNm / rangeNm
+        return Pair(r * sin(a), -r * cos(a))
+    }
+
+    /** Screen angle, clockwise from up, for something pointing at true [directionDeg]. */
+    fun screenAngle(directionDeg: Double, headingDeg: Double): Double =
+        ((directionDeg - headingDeg) % 360.0 + 360.0) % 360.0
+
+    /** Ring label, for example 2.5 or 10. */
+    fun ringLabel(rangeNm: Int, ring: Int, rings: Int = 4): String {
+        val v = rangeNm.toDouble() * ring / rings
+        return if (v == Math.floor(v)) v.toInt().toString() else String.format(java.util.Locale.US, "%.1f", v)
+    }
+}
