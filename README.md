@@ -1,0 +1,23 @@
+# ADS-B Radar (Android)
+
+An Android app for use in the cockpit that shows nearby aircraft from the
+[adsb.fi open data API](https://github.com/adsbfi/opendata), relative to the phone's own GPS position.
+
+- The phone's position, altitude and track update every 500 ms.
+- Traffic is fetched once a second (the adsb.fi limit).
+- Colors are relative to the phone's altitude: within ±2000 ft red, ±2000 to 5000 ft yellow, more than 5000 ft green.
+- The +/- buttons pick the range: 2, 5, 10, 20, 40 or 80 NM.
+
+**Not certified for navigation or collision avoidance.** Use it only as an extra aid for seeing traffic.
+
+## Getting the app
+
+Every push is built by GitHub Actions. Open the **Actions** tab, pick the latest
+"Build APK" run, and download `adsb-radar-debug-apk`. Unzip it and install the APK
+on the phone (allow installing from unknown sources).
+
+## Building locally
+
+Needs JDK 17 and the Android SDK (Android Studio installs both).
+
+    ./gradlew testDebugUnitTest assembleDebug
