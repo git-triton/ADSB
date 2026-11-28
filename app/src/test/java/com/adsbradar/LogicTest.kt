@@ -1,0 +1,53 @@
+package com.adsbradar
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class LogicTest {
+    @Test fun bandsFollowTheSpec() {
+        assertEquals(AltitudeBand.RED, AltitudeBands.of(0))
+        assertEquals(AltitudeBand.RED, AltitudeBands.of(-2000))
+        assertEquals(AltitudeBand.YELLOW, AltitudeBands.of(2001))
+        assertEquals(AltitudeBand.YELLOW, AltitudeBands.of(-5000))
+        assertEquals(AltitudeBand.GREEN, AltitudeBands.of(5001))
+        assertEquals(AltitudeBand.UNKNOWN, AltitudeBands.of(null))
+    }
+
+    @Test fun rangeSteps() {
+        assertEquals(20, RangeSteps.larger(10))
+        assertEquals(5, RangeSteps.smaller(10))
+        assertEquals(80, RangeSteps.larger(80))
+        assertEquals(2, RangeSteps.smaller(2))
+    }
+
+    @Test fun oneDegreeOfLatitudeIsSixtyNm() {
+        val d = Geo.distanceNm(32.0, 34.8, 33.0, 34.8)
+        assertTrue("was $d", kotlin.math.abs(d - 60.0) < 0.2)
+        assertEquals(0.0, Geo.bearingDeg(32.0, 34.8, 33.0, 34.8), 0.01)
+        assertEquals(90.0, Geo.bearingDeg(0.0, 0.0, 0.0, 1.0), 0.01)
+    }
+
+    @Test fun parsesFeedAndComparesAltitude() {
+        val body = """{"ac":[
+            {"hex":"4x1234","flight":"ELY001  ","r":"4X-EKA","t":"B738","lat":32.1,"lon":34.8,
+             "alt_baro":9000,"alt_geom":9500,"track":270.5,"gs":250.0},
+            {"hex":"abc","lat":32.0,"lon":34.9,"alt_baro":"ground"},
+            {"hex":"nopos","alt_baro":3000}
+        ]}"""
+        val list = Aircraft.parseResponse(body)
+        assertEquals(2, list.size)
+        val a = list[0]
+        assertEquals("ELY001", a.label)
+        assertEquals("4X-EKA", a.registration)
+        assertEquals(9500, a.altGeomFt)
+        val own = Ownship(32.0, 34.8, 8000, 90.0, 100.0, 5f)
+        val t = toTarget(own, a)
+        assertEquals(1500, t.relativeAltFt)
+        assertEquals(AltitudeBand.RED, t.band)
+        val g = toTarget(own, list[1])
+        assertTrue(list[1].onGround)
+        assertNull(g.relativeAltFt)
+    }
+}
