@@ -4,7 +4,7 @@
 - [ ] Tap **DEMO**. Eight fake airplanes appear within 10 NM: some red, some yellow, some green.
 - [ ] Indoors without GPS, the top line says "no GPS yet" and the radar still works.
 - [ ] Turn around with the phone: the map turns and the top corner shows **HDG** and the direction.
-- [ ] Arrows point the way each airplane is moving. Labels show call sign, tail number, altitude and the difference from yours.
+- [ ] Arrows point the way each airplane is moving. Labels show call sign, tail number and altitude.
 - [ ] **+** and **−** change the range and the ring labels (2 to 80 NM).
 - [ ] **LIST** shows the same airplanes as a list. **RADAR** goes back.
 - [ ] Tap **DEMO** again to go back to real traffic.

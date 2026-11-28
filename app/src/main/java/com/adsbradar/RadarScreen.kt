@@ -228,7 +228,6 @@ private fun DrawScope.drawTarget(
         ac.altGeomFt != null -> "${ac.altGeomFt}"
         else -> "----"
     }
-    val rel = t.relativeAltFt?.let { (if (it >= 0) " +" else " ") + it } ?: ""
     val style = TextStyle(color = color, fontSize = 12.sp, fontFamily = FontFamily.Monospace)
-    drawText(measurer, "$name\n$alt$rel", topLeft = Offset(p.x + s * 1.3f, p.y - s), style = style)
+    drawText(measurer, "$name\n$alt", topLeft = Offset(p.x + s * 1.3f, p.y - s), style = style)
 }
