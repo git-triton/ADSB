@@ -186,6 +186,7 @@ class RadarViewModel(app: Application) : AndroidViewModel(app) {
         val own = s.ownship ?: return
         val targets = rawAircraft.asSequence()
             .distinctBy { it.hex }
+            .filter { !it.onGround } // airplanes on the ground are not shown
             .map { ac -> toTarget(own, ac) }
             .filter { it.distanceNm <= s.rangeNm }
             .sortedBy { it.distanceNm }
