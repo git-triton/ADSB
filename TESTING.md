@@ -18,5 +18,5 @@
 ## 3. In flight (only as an extra aid, never instead of looking outside)
 - [ ] While moving faster than about 4 kt, the top corner shows **TRK** and the map follows your track.
 - [ ] Traffic you can see outside shows in the right direction and distance.
-- [ ] Colors: airplanes near your altitude are red. Note if your GPS altitude seems wrong.
+- [ ] Colors: airplanes within ±2000 ft and closer than 3 NM are red. Farther ones at that altitude are yellow. Note if your GPS altitude seems wrong.
 - [ ] Note where mobile data drops out and how the app behaves then.

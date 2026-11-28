@@ -26,14 +26,14 @@ object DemoTraffic {
 
     private val circlers = listOf(
         Circler("DEMO01", "4X-DMA", 1.5, 0.0, 3.0, 300),       // red
-        Circler("DEMO02", "4X-DMB", 3.0, 120.0, -1.5, -1500),  // red
+        Circler("DEMO02", "4X-DMB", 3.0, 120.0, -1.5, -1500),  // yellow: near your altitude but 3 NM away
         Circler("DEMO03", "4X-DMC", 5.0, 240.0, 1.0, 3500),    // yellow
         Circler("DEMO04", "4X-DMD", 7.0, 60.0, -0.8, -4200),   // yellow
         Circler("DEMO05", "4X-DME", 9.0, 300.0, 0.5, 9000),   // green
     )
 
     private val straights = listOf(
-        Straight("DEMO06", "4X-DMF", 90.0, 2.0, 120.0, 1000),    // red, crosses ahead
+        Straight("DEMO06", "4X-DMF", 90.0, 2.0, 120.0, 1000),    // red while closer than 3 NM
         Straight("DEMO07", "4X-DMG", 225.0, -4.0, 250.0, 6000),  // green
         Straight("DEMO08", "4X-DMH", 0.0, 5.0, 180.0, -3000),    // yellow
     )

@@ -200,11 +200,12 @@ fun toTarget(own: Ownship, ac: Aircraft): Target {
     // altitude when it reports one, else its barometric altitude.
     val targetAlt = if (ac.onGround) null else (ac.altGeomFt ?: ac.altBaroFt)
     val rel = if (own.altFt != null && targetAlt != null) targetAlt - own.altFt else null
+    val distance = Geo.distanceNm(own.lat, own.lon, ac.lat, ac.lon)
     return Target(
         aircraft = ac,
-        distanceNm = Geo.distanceNm(own.lat, own.lon, ac.lat, ac.lon),
+        distanceNm = distance,
         bearingDeg = Geo.bearingDeg(own.lat, own.lon, ac.lat, ac.lon),
         relativeAltFt = rel,
-        band = AltitudeBands.of(rel),
+        band = AltitudeBands.of(rel, distance),
     )
 }

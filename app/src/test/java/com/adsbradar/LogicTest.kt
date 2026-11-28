@@ -7,12 +7,18 @@ import org.junit.Test
 
 class LogicTest {
     @Test fun bandsFollowTheSpec() {
-        assertEquals(AltitudeBand.RED, AltitudeBands.of(0))
-        assertEquals(AltitudeBand.RED, AltitudeBands.of(-2000))
-        assertEquals(AltitudeBand.YELLOW, AltitudeBands.of(2001))
-        assertEquals(AltitudeBand.YELLOW, AltitudeBands.of(-5000))
-        assertEquals(AltitudeBand.GREEN, AltitudeBands.of(5001))
-        assertEquals(AltitudeBand.UNKNOWN, AltitudeBands.of(null))
+        assertEquals(AltitudeBand.RED, AltitudeBands.of(0, 1.0))
+        assertEquals(AltitudeBand.RED, AltitudeBands.of(-2000, 2.9))
+        assertEquals(AltitudeBand.YELLOW, AltitudeBands.of(2001, 1.0))
+        assertEquals(AltitudeBand.YELLOW, AltitudeBands.of(-5000, 1.0))
+        assertEquals(AltitudeBand.GREEN, AltitudeBands.of(5001, 1.0))
+        assertEquals(AltitudeBand.UNKNOWN, AltitudeBands.of(null, 1.0))
+    }
+
+    @Test fun sameAltitudeButFarIsYellow() {
+        assertEquals(AltitudeBand.YELLOW, AltitudeBands.of(0, 3.0))
+        assertEquals(AltitudeBand.YELLOW, AltitudeBands.of(1500, 8.0))
+        assertEquals(AltitudeBand.GREEN, AltitudeBands.of(6000, 0.5))
     }
 
     @Test fun rangeSteps() {
@@ -45,7 +51,10 @@ class LogicTest {
         val own = Ownship(32.0, 34.8, 8000, 90.0, 100.0, 5f)
         val t = toTarget(own, a)
         assertEquals(1500, t.relativeAltFt)
-        assertEquals(AltitudeBand.RED, t.band)
+        // Within ±2000 ft but 6 NM away: yellow, not red.
+        assertEquals(AltitudeBand.YELLOW, t.band)
+        val close = toTarget(own, a.copy(lat = 32.02))
+        assertEquals(AltitudeBand.RED, close.band)
         val g = toTarget(own, list[1])
         assertTrue(list[1].onGround)
         assertNull(g.relativeAltFt)

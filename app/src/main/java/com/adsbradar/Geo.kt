@@ -31,19 +31,25 @@ object Geo {
     }
 }
 
-/** Color band of a target, based on its altitude difference from the phone. */
+/** Color band of a target, based on its altitude difference from the phone and its distance. */
 enum class AltitudeBand { RED, YELLOW, GREEN, UNKNOWN }
 
 object AltitudeBands {
     const val RED_LIMIT_FT = 2000
     const val YELLOW_LIMIT_FT = 5000
+    /** Red needs the target to be both within ±2000 ft and closer than this. */
+    const val RED_DISTANCE_NM = 3.0
 
-    /** [relativeFt] is target altitude minus own altitude, or null if unknown. */
-    fun of(relativeFt: Int?): AltitudeBand {
+    /**
+     * [relativeFt] is target altitude minus own altitude, or null if unknown.
+     * Red only when within ±2000 ft and closer than 3 NM; within ±2000 ft but
+     * farther away shows yellow.
+     */
+    fun of(relativeFt: Int?, distanceNm: Double): AltitudeBand {
         if (relativeFt == null) return AltitudeBand.UNKNOWN
         val d = kotlin.math.abs(relativeFt)
         return when {
-            d <= RED_LIMIT_FT -> AltitudeBand.RED
+            d <= RED_LIMIT_FT && distanceNm < RED_DISTANCE_NM -> AltitudeBand.RED
             d <= YELLOW_LIMIT_FT -> AltitudeBand.YELLOW
             else -> AltitudeBand.GREEN
         }
